@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run pipeline (config.yaml)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.fd004.pipeline",
+      "args": [
+        "--config",
+        "configs/config.yaml",
+        "--save"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Run pipeline (fast synthetic)",
+      "type": "python",
+      "request": "launch",
+      "module": "src.fd004.pipeline",
+      "args": [
+        "--config",
+        "configs/config.fast.yaml"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Streamlit Dashboard",
+      "type": "python",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "app/streamlit_app.py"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance - Power BI Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 300;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: white;
+            margin: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-card.green {
+            border-top: 4px solid #28a745;
+        }
+
+        .kpi-card.blue {
+            border-top: 4px solid #007bff;
+        }
+
+        .kpi-card.orange {
+            border-top: 4px solid #ff9800;
+        }
+
+        .kpi-card.red {
+            border-top: 4px solid #dc3545;
+        }
+
+        .kpi-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            margin-top: 5px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .positive {
+            color: #28a745;
+            background: #d4edda;
+        }
+
+        .negative {
+            color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            padding: 0 20px 20px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .chart {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar {
+            display: flex;
+            align-items: flex-end;
+            height: 250px;
+            justify-content: space-around;
+            border-left: 2px solid #ddd;
+            border-bottom: 2px solid #ddd;
+            padding: 10px;
+        }
+
+        .bar-item {
+            flex: 1;
+            margin: 0 10px;
+            background: linear-gradient(to top, #2196F3, #64B5F6);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .bar-item:hover {
+            background: linear-gradient(to top, #1976D2, #42A5F5);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin: 0 20px 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-healthy {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .gauge-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .gauge {
+            position: relative;
+            width: 180px;
+            height: 90px;
+        }
+
+        .gauge-arc {
+            width: 180px;
+            height: 180px;
+            border: 20px solid #e0e0e0;
+            border-radius: 50%;
+            border-bottom: none;
+            border-right: 20px solid #28a745;
+            border-top: 20px solid #28a745;
+            border-left: 20px solid #28a745;
+            transform: rotate(-45deg);
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .gauge-label {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 20px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            background: linear-gradient(to right, #e8f5e9, #fff3e0, #ffebee);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .timeline-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .timeline-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .timeline-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .alert-banner {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 20px;
+            margin: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🎯 Predictive Maintenance Dashboard</h1>
+        <div class="subtitle">NASA C-MAPSS FD004 | Real-time Monitoring | Last Updated: Live</div>
+    </div>
+
+    <!-- Alert Banner -->
+    <div class="alert-banner">
+        <span class="alert-icon">⚠️</span>
+        <strong>Alert:</strong> 3 units predicted to require maintenance within 30 cycles
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <div class="filter-item">
+            <label class="filter-label">Operating Condition</label>
+            <select>
+                <option>All Conditions</option>
+                <option>Condition 1 (Low/Low)</option>
+                <option>Condition 2 (Low/Med)</option>
+                <option>Condition 3 (Med/Low)</option>
+                <option>Condition 4 (Med/Med)</option>
+                <option>Condition 5 (High/Low)</option>
+                <option>Condition 6 (High/High)</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label class="filter-label">Time Period</label>
+            <select>
+                <option>Last 30 Days</option>
+                <option>Last 7 Days</option>
+                <option>Last 24 Hours</option>
+                <option>Real-time</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label class="filter-label">Model</label>
+            <select>
+                <option>GRU (Best)</option>
+                <option>XGBoost</option>
+                <option>CNN-LSTM</option>
+                <option>Ensemble</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-section">
+        <div class="kpi-card green">
+            <div class="kpi-label">Annual Savings</div>
+            <div class="kpi-value">$1.77M</div>
+            <div class="kpi-change positive">↑ 30% vs baseline</div>
+        </div>
+
+        <div class="kpi-card blue">
+            <div class="kpi-label">Model Accuracy</div>
+            <div class="kpi-value">93.1%</div>
+            <div class="kpi-change positive">RMSE: 15.99</div>
+        </div>
+
+        <div class="kpi-card orange">
+            <div class="kpi-label">Equipment Health</div>
+            <div class="kpi-value">82%</div>
+            <div class="kpi-change positive">↑ 26% utilization</div>
+        </div>
+
+        <div class="kpi-card green">
+            <div class="kpi-label">ROI</div>
+            <div class="kpi-value">490%</div>
+            <div class="kpi-change positive">2 month payback</div>
+        </div>
+
+        <div class="kpi-card blue">
+            <div class="kpi-label">Units Monitored</div>
+            <div class="kpi-value">497</div>
+            <div class="kpi-change positive">248 train + 249 test</div>
+        </div>
+
+        <div class="kpi-card red">
+            <div class="kpi-label">Critical Units</div>
+            <div class="kpi-value">12</div>
+            <div class="kpi-change negative">RUL < 30 cycles</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="dashboard-grid">
+            <!-- Cost Savings Chart -->
+            <div class="chart-container">
+                <div class="chart-title">💰 Annual Cost Savings Breakdown</div>
+                <div class="chart">
+                    <div class="bar">
+                        <div class="bar-item" style="height: 75%">
+                            <span class="bar-value">$850K</span>
+                            <span class="bar-label">Downtime</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 45%; background: linear-gradient(to top, #4CAF50, #8BC34A)">
+                            <span class="bar-value">$420K</span>
+                            <span class="bar-label">Maintenance</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 35%; background: linear-gradient(to top, #FF9800, #FFB74D)">
+                            <span class="bar-value">$320K</span>
+                            <span class="bar-label">Asset Life</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 20%; background: linear-gradient(to top, #9C27B0, #BA68C8)">
+                            <span class="bar-value">$180K</span>
+                            <span class="bar-label">False Alarms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Performance Chart -->
+            <div class="chart-container">
+                <div class="chart-title">🎯 Model Performance Comparison (RMSE)</div>
+                <div class="chart">
+                    <div class="bar">
+                        <div class="bar-item"
+                            style="height: 20%; background: linear-gradient(to top, #4CAF50, #66BB6A)">
+                            <span class="bar-value">15.99</span>
+                            <span class="bar-label">GRU</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 22%; background: linear-gradient(to top, #4CAF50, #66BB6A)">
+                            <span class="bar-value">16.67</span>
+                            <span class="bar-label">CNN-LSTM</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 35%; background: linear-gradient(to top, #FF9800, #FFB74D)">
+                            <span class="bar-value">26.83</span>
+                            <span class="bar-label">XGBoost</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 55%; background: linear-gradient(to top, #f44336, #ef5350)">
+                            <span class="bar-value">41.49</span>
+                            <span class="bar-label">Linear Reg</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Score Gauge -->
+            <div class="chart-container">
+                <div class="chart-title">🏭 Fleet Health Score</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-arc"></div>
+                        <div class="gauge-value">82%</div>
+                        <div class="gauge-label">HEALTHY</div>
+                    </div>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-value" style="color: #28a745">412</div>
+                        <div class="timeline-label">Healthy</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-value" style="color: #ffc107">73</div>
+                        <div class="timeline-label">Warning</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-value" style="color: #dc3545">12</div>
+                        <div class="timeline-label">Critical</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RUL Distribution -->
+            <div class="chart-container">
+                <div class="chart-title">📊 RUL Distribution by Range</div>
+                <div class="chart">
+                    <div class="bar">
+                        <div class="bar-item"
+                            style="height: 60%; background: linear-gradient(to top, #28a745, #5cb85c)">
+                            <span class="bar-value">245</span>
+                            <span class="bar-label">>80 cycles</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 45%; background: linear-gradient(to top, #17a2b8, #5bc0de)">
+                            <span class="bar-value">167</span>
+                            <span class="bar-label">40-80</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 25%; background: linear-gradient(to top, #ffc107, #ffdb4d)">
+                            <span class="bar-value">73</span>
+                            <span class="bar-label">20-40</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 10%; background: linear-gradient(to top, #dc3545, #e57373)">
+                            <span class="bar-value">12</span>
+                            <span class="bar-label">
+                                <20< /span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Critical Units Table -->
+        <div class="table-container">
+            <div class="chart-title">⚠️ Units Requiring Immediate Attention</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Unit ID</th>
+                        <th>Current RUL</th>
+                        <th>Predicted RUL</th>
+                        <th>Condition</th>
+                        <th>Critical Sensor</th>
+                        <th>Status</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#042</td>
+                        <td>18 cycles</td>
+                        <td>15.3 cycles</td>
+                        <td>High/High</td>
+                        <td>Sensor_11 ↑45%</td>
+                        <td><span class="status-badge status-critical">CRITICAL</span></td>
+                        <td>Schedule immediate maintenance</td>
+                    </tr>
+                    <tr>
+                        <td>#156</td>
+                        <td>25 cycles</td>
+                        <td>22.8 cycles</td>
+                        <td>Med/High</td>
+                        <td>Sensor_4 ↑38%</td>
+                        <td><span class="status-badge status-critical">CRITICAL</span></td>
+                        <td>Prepare replacement parts</td>
+                    </tr>
+                    <tr>
+                        <td>#089</td>
+                        <td>35 cycles</td>
+                        <td>31.2 cycles</td>
+                        <td>High/Low</td>
+                        <td>Sensor_2 ↑32%</td>
+                        <td><span class="status-badge status-warning">WARNING</span></td>
+                        <td>Schedule for next window</td>
+                    </tr>
+                    <tr>
+                        <td>#203</td>
+                        <td>42 cycles</td>
+                        <td>38.7 cycles</td>
+                        <td>Med/Med</td>
+                        <td>Sensor_17 ↑28%</td>
+                        <td><span class="status-badge status-warning">WARNING</span></td>
+                        <td>Monitor closely</td>
+                    </tr>
+                    <tr>
+                        <td>#117</td>
+                        <td>87 cycles</td>
+                        <td>84.2 cycles</td>
+                        <td>Low/Low</td>
+                        <td>Normal range</td>
+                        <td><span class="status-badge status-healthy">HEALTHY</span></td>
+                        <td>Continue monitoring</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Business Metrics Summary -->
+        <div class="dashboard-grid">
+            <div class="chart-container">
+                <div class="chart-title">📈 Monthly Trend Analysis</div>
+                <div class="chart">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-value">-35%</div>
+                            <div class="timeline-label">Downtime</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-value">+26%</div>
+                            <div class="timeline-label">Utilization</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-value">-86%</div>
+                            <div class="timeline-label">False Alarms</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-value">47</div>
+                            <div class="timeline-label">Prevented Failures</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">🔍 Feature Importance (Top 5)</div>
+                <div class="chart">
+                    <div class="bar">
+                        <div class="bar-item"
+                            style="height: 85%; background: linear-gradient(to top, #673AB7, #9575CD)">
+                            <span class="bar-value">1970</span>
+                            <span class="bar-label">Sensor_11</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 75%; background: linear-gradient(to top, #673AB7, #9575CD)">
+                            <span class="bar-value">1723</span>
+                            <span class="bar-label">Setting_2</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 70%; background: linear-gradient(to top, #673AB7, #9575CD)">
+                            <span class="bar-value">1680</span>
+                            <span class="bar-label">Sensor_4</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 65%; background: linear-gradient(to top, #673AB7, #9575CD)">
+                            <span class="bar-value">1524</span>
+                            <span class="bar-label">Sensor_17</span>
+                        </div>
+                        <div class="bar-item"
+                            style="height: 50%; background: linear-gradient(to top, #673AB7, #9575CD)">
+                            <span class="bar-value">1169</span>
+                            <span class="bar-label">Sensor_8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Predictive Maintenance System v1.0 | Powered by GRU Deep Learning Model | © 2025 Walsh College Capstone
+            Project
+        </div>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+# configs/config.yaml
+data_dir: data/raw/FD004
+seed: 42
+save_artifacts: true
+
+sequence_window: 30 # timesteps per sequence window
+
+dl:
+  enabled: true # set to false to skip DL entirely
+  model: lstm # "lstm" or "gru" as the preferred DL model
+  epochs: 20
+  batch: 256
+  units: 64
+  dropout: 0.2

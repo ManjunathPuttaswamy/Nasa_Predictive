@@ -1,0 +1,13 @@
+data_dir: data/raw/FD004
+seed: 1
+save_artifacts: false
+
+sequence_window: 10
+
+dl:
+  enabled: true
+  model: gru
+  epochs: 3
+  batch: 64
+  units: 32
+  dropout: 0.2
